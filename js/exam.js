@@ -41,23 +41,24 @@ PAGES.exam=(el,a)=>{const s=setById(a[0]);if(!s)return el.innerHTML='<p>没有�
 function runExam(el,s,parts,o){
   stopExam();document.body.classList.add('exam');
   X={s,parts,...o,A:o.old?.A||{},F:o.old?.F||{},cur:0,used:o.old?.used||0,left:o.old?.left??(o.mins?o.mins*60:null)};
-  el.innerHTML=`<div class="xbar"><b>${esc(s.name)}</b><span id="xs" class="small"></span><span class="clock" id="clk"></span><button id="fz">字号</button><button id="quit">退出</button><button class="go" id="sub">交卷</button></div>
+  el.innerHTML=`<div class="xbar"><b>${esc(s.name)}</b><span id="xs" class="small"></span><span class="clock" id="clk"></span>${o.lis?'':'<button id="tg" class="only-m">看题目</button>'}<button id="fz">字号</button><button id="quit">退出</button><button class="go" id="sub">交卷</button></div>
   <div style="flex:1;min-height:0;display:flex;flex-direction:column">${parts.map((p,i)=>`<div class="xmain ${o.lis?'one':''}" data-p="${i}" ${i?'hidden':''} style="${i?'display:none':''}">${o.lis?'':`<div class="pane pass" tabindex="0">${passHTML(p)}</div>`}<div class="pane qs" tabindex="0">${o.lis?`<h2 style="margin-top:0">Part ${(o.one??i)+1}</h2>${o.mock?'':`<audio controls style="width:100%"></audio>`}`:''}${p.groups.map(groupHTML).join('')}</div></div>`).join('')}</div>
   <div class="xnav"><button id="flag" title="标记当前题" style="padding:0 12px">标记</button>${parts.map((p,i)=>`<span class="pt"><b data-go="${i}">${o.lis?'Part ':'Passage '}${(o.one??i)+1}</b>${partNums(p).map(n=>`<button data-q="${n}" data-pi="${i}">${n}</button>`).join('')}</span>`).join('')}</div>`;
   const pop=document.createElement('div');pop.id='pop';pop.innerHTML='<button data-h="1">高亮</button><button data-h="2">笔记</button><button data-h="0">清除</button>';document.body.append(pop);
-  pop.onmousedown=e=>{e.preventDefault();const h=e.target.dataset.h;if(h!=null)mark(+h)};document.addEventListener('selectionchange',onSel);
+  pop.onpointerdown=e=>{e.preventDefault();const h=e.target.dataset.h;if(h!=null)mark(+h)};document.addEventListener('selectionchange',onSel);
   // 恢复答案
   for(const n in X.A){const v=X.A[n];$$(`[data-n="${n}"]`,el).forEach(e=>e.type==='radio'?e.checked=e.value===v:e.value=v)}
   $$('[data-m]',el).forEach(e=>{e.checked=e.dataset.m.split(',').some(n=>X.A[n]===e.value)});
   el.oninput=e=>{const t=e.target;if(t.dataset.m){const ns=t.dataset.m.split(','),c=$$(`[data-m="${t.dataset.m}"]:checked`,el).map(x=>x.value);if(c.length>ns.length){t.checked=false;return toast('最多选 '+ns.length+' 个')}ns.forEach((n,i)=>X.A[n]=c[i]||'');focusQ(+ns[0])}else if(t.dataset.n){X.A[t.dataset.n]=t.value;focusQ(+t.dataset.n)}paint();persist()};
   el.onfocusin=e=>{const n=e.target.dataset?.n;if(n)focusQ(+n)};
-  $$('[data-q]',el).forEach(b=>b.onclick=()=>{show(+b.dataset.pi);focusQ(+b.dataset.q);$('#q'+b.dataset.q)?.scrollIntoView({block:'center'})});
+  $$('[data-q]',el).forEach(b=>b.onclick=()=>{X.view(true);show(+b.dataset.pi);focusQ(+b.dataset.q);$('#q'+b.dataset.q)?.scrollIntoView({block:'center'})});
   $$('[data-go]',el).forEach(b=>b.onclick=()=>show(+b.dataset.go));
   $('#flag').onclick=()=>{if(X.q){X.F[X.q]=!X.F[X.q];paint();persist()}};
+  const view=q=>{document.body.classList.toggle('vq',q);if($('#tg'))$('#tg').textContent=q?'看文章':'看题目'};X.view=view;view(false);if($('#tg'))$('#tg').onclick=()=>view(!document.body.classList.contains('vq'));
   $('#fz').onclick=()=>$$('.pane',el).forEach(p=>p.classList.toggle('big'));
   $('#sub').onclick=e=>{const empty=parts.flatMap(partNums).filter(n=>!X.A[n]).length;if(e.target.dataset.ok||!empty)return finish(el);e.target.dataset.ok=1;e.target.textContent=`还有 ${empty} 题没答，确认交卷`;setTimeout(()=>{e.target.textContent='交卷';delete e.target.dataset.ok},4000)};
   $('#quit').onclick=()=>{persist();const k=X.lis?'listen':'mock';stopExam();location.hash=k};
-  focusQ(partNums(parts[0])[0]);paint();$('#clk').textContent=fmt(X.left??X.used);
+  show(0);focusQ(partNums(parts[0])[0]);paint();$('#clk').textContent=fmt(X.left??X.used);
   X.iv=setInterval(()=>{X.used++;if(X.left!=null&&(!X.lis||!X.mock)){X.left--;if(X.left<=0)return finish(el)}if(X.tail!=null){X.tail--;if(X.tail<=0)return finish(el)}
     const c=$('#clk');const v=X.tail??(X.lis&&X.mock?null:X.left);c.textContent=v!=null?fmt(v):fmt(X.used);c.classList.toggle('low',v!=null&&v<=300);if(X.used%5===0)persist()},1000);
   if(o.lis){if(o.mock)playMock(el,o.old);else{const au=$('audio',el);if(parts[0].f)au.src='audio/'+parts[0].f+'.mp3';else{au.outerHTML='<button id="tts">播放录音（浏览器朗读）</button>';$('#tts').onclick=()=>readScript(parts[0].script)}X.au=au}}
@@ -67,7 +68,7 @@ function playMock(el,old){const au=X.au=new Audio();let i=old?.pi||0;const me=X;
   const load=(t=0)=>{show(i);X.pi=i;$('#xs').textContent='正在播放 Part '+(i+1);au.src='audio/'+X.parts[i].f+'.mp3';au.currentTime=t;au.play().catch(()=>{$('#xs').innerHTML='<button id="pl">点这里开始播放</button>';$('#pl').onclick=()=>{au.play();$('#xs').textContent='正在播放 Part '+(i+1)}})};
   au.onended=()=>{if(X!==me)return;if(++i<X.parts.length)load();else{$('#xs').textContent='检查时间';X.tail=120}};load(old?.at||0)}
 function persist(){if(!X)return;S.sess[X.key]={A:X.A,F:X.F,used:X.used,left:X.left,pi:X.pi,at:X.mock&&X.au?X.au.currentTime:0};save()}
-function show(i){X.cur=i;$$('.xmain').forEach((m,k)=>{m.hidden=k!==i;m.style.display=k===i?'':'none'});const p=X.parts[i];if(!partNums(p).includes(X.q))X.q=partNums(p)[0];paint()}
+function show(i){X.cur=i;$$('.xnav .pt').forEach((p,k)=>p.classList.toggle('cur',k===i));$$('.xmain').forEach((m,k)=>{m.hidden=k!==i;m.style.display=k===i?'':'none'});const p=X.parts[i];if(!partNums(p).includes(X.q))X.q=partNums(p)[0];paint()}
 function focusQ(n){X.q=n;paint()}
 function paint(){$$('.xnav [data-q]').forEach(b=>{const n=b.dataset.q;b.className=(X.A[n]?'a ':'')+(X.F[n]?'f ':'')+(X.q==n?'c':'')});$('#flag').textContent=X.F[X.q]?`取消标记 ${X.q}`:`标记 ${X.q}`}
 function onSel(){const p=$('#pop'),s=getSelection();if(!p)return;if(!s.rangeCount||s.isCollapsed||!s.anchorNode?.parentElement?.closest('.pane')||s.anchorNode.parentElement.closest('input,select'))return p.style.display='none';const r=s.getRangeAt(0).getBoundingClientRect();p.style.display='flex';p.style.left=Math.max(6,Math.min(innerWidth-210,r.left+r.width/2-95))+'px';p.style.top=(r.top>60?r.top-48:r.bottom+8)+'px'}

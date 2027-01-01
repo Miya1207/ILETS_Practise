@@ -4,7 +4,7 @@
 
 - 打开方式：Settings → Pages → Deploy from a branch → `main` / `(root)`
 - 离线使用：下载整个仓库，双击 `index.html`
-- 练习记录只保存在浏览器本地，换设备请在“进度”页导出、导入备份
+- 练习记录只保存在浏览器本地，可在“进度”页开启跨设备同步，或导出、导入备份
 - 不要把 API 密钥写进代码或提交到仓库
 
 | 位置 | 内容 |
@@ -19,6 +19,8 @@
 | `content/guide.js` | 规则说明与官方资源链接 |
 | `content/method.js`、`js/lab.js` | 方法与研究依据、错题卡、辨音、朗读检测、摸底 |
 | `js/ai.js` | 可选的 AI 连接（自动识别模型和接口格式） |
+| `js/sync.js` | 跨设备同步：本机加密后存进用户自己的私密 Gist |
+| `sw.js`、`manifest.webmanifest` | 添加到主屏幕、离线使用 |
 | `js/plan.js` | 自适应计划 |
 | `audio/` | 听力录音（Kokoro 语音合成） |
 

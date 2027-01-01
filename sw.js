@@ -1,0 +1,7 @@
+// 离线可用：有网时总是取最新版本，没网或很慢时用上次存下的。录音不缓存，离线时听不了
+const C='qw75-v1',F=["./", "content/examples.js", "content/guide.js", "content/l1.js", "content/l2.js", "content/l3.js", "content/lexicon.js", "content/method.js", "content/pairs.js", "content/r1.js", "content/r2.js", "content/r3.js", "content/speaking.js", "content/transcripts.js", "content/vocab.js", "content/writing.js", "css/app.css", "icons/180.png", "icons/192.png", "js/ai.js", "js/core.js", "js/exam.js", "js/lab.js", "js/pages.js", "js/plan.js", "js/speaking.js", "js/sync.js", "js/vocab.js", "js/writing.js", "manifest.webmanifest", "vendor/jsQR-1.4.0.js", "vendor/qrcode-generator-2.0.4.js", "vendor/ts-fsrs-5.4.2.umd.js"];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(F.map(f=>c.add(f)))))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('qw75-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname)||/\.mp3$/.test(u.pathname))return;
+  const net=fetch(e.request,{cache:'no-cache'}).then(async r=>{if(r.ok){const c=await caches.open(C);await c.put(e.request,r.clone())}return r});
+  e.respondWith(Promise.race([net,new Promise((_,j)=>setTimeout(()=>j(1),6000))]).catch(async()=>await caches.match(e.request,{ignoreSearch:true})||net));e.waitUntil(net.catch(()=>{}))});

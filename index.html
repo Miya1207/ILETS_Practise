@@ -2,14 +2,18 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>七五备考台</title>
 <meta name="description" content="个人用的英语考试备考网站：自适应计划、听读模拟、写作和口语阶梯训练、背单词。题目均为原创，与任何考试主办方无关。">
 <link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="七五备考台"><meta name="theme-color" content="#43215f">
 </head>
 <body>
 <header id="top"><a class="logo" href="#today"><i>7.5</i>七五备考台</a><nav id="nav"></nav></header>
 <main id="app" tabindex="-1"></main>
+<nav id="tabs" aria-label="主要页面"></nav>
 <div id="toast" role="status"></div>
 <footer id="foot"><p>题目、文章、录音脚本和范文均为原创练习材料，不是考试真题。词库来自开源词典 ECDICT，部分例句来自 <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a>（CC BY 2.0 FR）。本站与雅思主办方没有任何关系。</p></footer>
 <script src="content/l1.js"></script><script src="content/l2.js"></script><script src="content/l3.js"></script>
@@ -17,6 +21,6 @@
 <script src="content/writing.js"></script><script src="content/speaking.js"></script><script src="content/vocab.js"></script><script src="content/lexicon.js"></script><script src="content/examples.js"></script><script src="vendor/ts-fsrs-5.4.2.umd.js"></script>
 <script src="content/guide.js"></script><script src="content/pairs.js"></script><script src="content/method.js"></script><script src="content/transcripts.js"></script>
 <script src="js/core.js"></script><script src="js/ai.js"></script><script src="js/plan.js"></script><script src="js/exam.js"></script>
-<script src="js/writing.js"></script><script src="js/speaking.js"></script><script src="js/vocab.js"></script><script src="js/lab.js"></script><script src="js/pages.js"></script>
+<script src="js/writing.js"></script><script src="js/speaking.js"></script><script src="js/vocab.js"></script><script src="js/lab.js"></script><script src="js/sync.js"></script><script src="js/pages.js"></script>
 </body>
 </html>

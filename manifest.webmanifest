@@ -1,0 +1,1 @@
+{"name": "七五备考台", "short_name": "七五备考", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#43215f", "theme_color": "#43215f", "icons": [{"src": "icons/192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

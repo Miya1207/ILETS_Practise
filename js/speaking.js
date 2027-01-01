@@ -1,10 +1,12 @@
 // 口语：课程、故事本、录音、考场
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// iPhone 和 iPad 上录音与语音识别会抢麦克风，优先保证录音
+const SR=IOS?null:window.SpeechRecognition||window.webkitSpeechRecognition;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let MIC=null;
 // 一次录音：返回 stop()，结果含音频地址、文字、时长、停顿
 async function startRec(onText){
-  const st=await navigator.mediaDevices.getUserMedia({audio:true});const ctx=new (window.AudioContext||window.webkitAudioContext)(),an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(st).connect(an);
+  const st=await navigator.mediaDevices.getUserMedia({audio:true});const ctx=new (window.AudioContext||window.webkitAudioContext)(),an=ctx.createAnalyser();an.fftSize=1024;if(ctx.state==='suspended')ctx.resume().catch(()=>{});ctx.createMediaStreamSource(st).connect(an);
   const mr=new MediaRecorder(st),ch=[];mr.ondataavailable=e=>ch.push(e.data);mr.start();const t0=Date.now(),lv=[],buf=new Float32Array(1024);
   const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;lv.push(Math.sqrt(s/1024))},50);
   let txt='',live=true,rc=null;if(SR){rc=new SR();rc.lang='en-GB';rc.continuous=true;rc.interimResults=true;rc.onresult=e=>{let i='';for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)txt+=r[0].transcript.trim()+'. ';else i+=r[0].transcript}onText&&onText(txt+i)};rc.onerror=()=>{};rc.onend=()=>{if(live)try{rc.start()}catch(e){}};try{rc.start()}catch(e){}}
@@ -25,7 +27,7 @@ const fitStory=c=>({人物:[0],经历:[1,2,5,6],地点:[4,2],物品:[3],媒体:[
 PAGES.speaking=(el,a)=>{const cur=SP.steps.find(s=>s.id===a[0]);if(cur)return stepPage(el,cur,SP.steps,'speaking','S');
   el.innerHTML=`<h1>口语：先开口，再说好</h1><p>八级课程先解决卡顿和没话说，再练展开和发音。录音只留在这个页面，刷新就清除，想保留请点播放器的下载。</p>${stepBar(SP.steps,'speaking')}
   <div class="row"><a class="btn" href="#speak/p1">Part 1 随机</a><a class="btn" href="#speak/p2">Part 2 题卡</a><a class="btn" href="#speak/p3">Part 3 讨论</a><a class="btn alt" href="#speak/mock">完整模拟</a><a class="btn alt" href="#fluency">同题三遍</a><a class="btn alt" href="#sound">辨音训练</a><a class="btn alt" href="#aloud">朗读检测</a></div>
-  <div class="note"><p>建议用电脑上的 <b>Edge</b> 浏览器：自带自然的英式朗读，也能把你说的话转成文字。Chrome 的语音转文字在部分网络下用不了，但录音、计时和停顿统计不受影响。</p></div>
+  <div class="note"><p>手机适合练 Part 1、辨音和听自己的录音；要自动转文字，建议用电脑上的 <b>Edge</b> 浏览器：自带自然的英式朗读，也能把你说的话转成文字。Chrome 的语音转文字在部分网络下用不了，但录音、计时和停顿统计不受影响。</p></div>
   <details><summary>我的八个故事</summary>${storyHTML()}</details>
   <h2>Part 2 题卡，${SP.p2.length} 张</h2><p class="small mute">这些是按常见方向写的原创题卡。当季回忆题请在六月初查，然后用同样的方法套故事。</p>${[...new Set(SP.p2.map(c=>c[0]))].map(k=>`<details><summary>${k}类<span class="mute">　优先用第 ${fitStory(k).join('、')} 个故事</span></summary><ul class="list">${SP.p2.map((c,i)=>c[0]===k?`<li><span>${esc(c[1])}</span><a class="btn alt" href="#speak/p2/${i}">练</a></li>`:'').join('')}</ul></details>`).join('')}
   <h2>Part 1 话题，${SP.p1.length} 个</h2><ul class="list">${SP.p1.map((c,i)=>`<li><details style="border:0;flex:1"><summary style="padding:4px 0">${c[0]}</summary><ul>${c[1].map(q=>`<li>${esc(q)}</li>`).join('')}</ul></details><a class="btn alt" href="#speak/p1/${i}">练</a></li>`).join('')}</ul>
@@ -48,7 +50,7 @@ async function sit(el,Q,name,m){let k=-1,rec=null,t0=Date.now(),used=0,iv,busy=f
     $('#nx').onclick=next;const my=k;$('#ag').onclick=async()=>{rec&&(await rec.stop(),rec=null);clearInterval(iv);await say(q.q);if(my===k)begin()};
     const begin=()=>{if(!live()||my!==k)return;$('#hh').innerHTML='<i class="rec"></i> <span id="ct">00:00</span>';$('#nx').disabled=false;answer(q.p===1?45:90)};await say(q.q);begin()};
   const end=()=>{logIt('S',Math.max(3,(Date.now()-t0)/6e4),m==='mock'?'mockS':m,name);const ci=Q.findIndex(q=>q.c),cx=ci>=0?SP.p2.indexOf(Q[ci].c):-1;if(cx>=0)markCard(cx);const tot=R.reduce((a,r)=>a+r.sec,0),pa=R.reduce((a,r)=>a+r.pauses,0),has=R.some(r=>r.text);
-    $('#pp').textContent='完成';bx.innerHTML=`<h1>说了 ${fmt(tot)}，长停顿 ${pa} 次</h1>${cx>=0?`<p><a class="btn" href="#fluency/${cx}">趁热同题再说三遍</a>　同一题重复说，比马上换新题更能练出流利度。</p>`:''}<p>先自己听一遍，再看批改。重点听：哪一题只说了一句？哪里停住了？</p>${R.map((r,i)=>`<div class="note"><b>Part ${r.p}　${esc(r.q)}</b>${stats(r)}<audio controls src="${r.url}"></audio><textarea rows="3" data-i="${i}" aria-label="文字稿" placeholder="${has?'':'这个浏览器没有转出文字。可以边听边打出来，再复制去批改'}">${esc(r.text)}</textarea></div>`).join('')}<div id="gp"></div><p style="margin-top:20px"><a class="btn alt" href="#speaking">返回口语</a></p>`;
+    $('#pp').textContent='完成';bx.innerHTML=`<h1>说了 ${fmt(tot)}，长停顿 ${pa} 次</h1>${cx>=0?`<p><a class="btn" href="#fluency/${cx}">趁热同题再说三遍</a>　同一题重复说，比马上换新题更能练出流利度。</p>`:''}<p>先自己听一遍，再看批改。重点听：哪一题只说了一句？哪里停住了？</p>${R.map((r,i)=>`<div class="note"><b>Part ${r.p}　${esc(r.q)}</b>${stats(r)}<audio controls src="${r.url}"></audio><textarea rows="3" data-i="${i}" aria-label="文字稿" placeholder="${has?'':IOS?'点这里，用键盘右下角的麦克风把刚才的话再说一遍，再去批改':'这个浏览器没有转出文字。可以边听边打出来，再去批改'}">${esc(r.text)}</textarea></div>`).join('')}<div id="gp"></div><p style="margin-top:20px"><a class="btn alt" href="#speaking">返回口语</a></p>`;
     $$('textarea[data-i]',bx).forEach(t=>t.oninput=()=>R[t.dataset.i].text=t.value);
     gradePanel($('#gp'),{sk:'S',id:m+Date.now(),title:name+(Q[0].c?'：'+Q[0].q:''),prompt:()=>`你是严格的雅思口语考官和老师。下面是语音转写的回答，标点和个别词可能转错，请不要因为标点扣分。学生背景：六级 620，弱项是没话说、开口卡顿、发音没把握，目标 6.5 分。\n\n${R.map(r=>`[Part ${r.p}] 问：${r.q}\n答（${Math.round(r.sec)} 秒${r.wpm?'，每分钟 '+r.wpm+' 词':''}，超过 2 秒的停顿 ${r.pauses} 次）：${r.text}`).join('\n\n')}\n\n请用中文回答：\n1. 流利与连贯、词汇、语法分别给分并说明依据（发音无法从文字判断，请注明）。\n2. 语法和搭配错误：原句 → 改正 → 为什么。\n3. 哪几题内容太短或跑题，教我怎样再展开两句，给出具体例子，保留我自己的内容。\n4. 三个可以马上用上的地道说法。\n5. 选一题写一个 7 分示范，用口语，不用书面大词。\n最后单独一行写：BAND: 总分数字`})};
   next()}

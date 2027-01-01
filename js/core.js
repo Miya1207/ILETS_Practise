@@ -6,10 +6,15 @@ const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 const parseDay=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const addDays=(s,n)=>{const d=parseDay(s);d.setDate(d.getDate()+n);return day(d)};
 const diffDays=(a,b)=>Math.round((parseDay(b)-parseDay(a))/864e5);
-const blank=()=>({set:{date:'2027-07-17',tgt:{L:8,R:8,W:6.5,S:6.5},ai:{kind:'openai',url:'',key:'',model:''}},log:[],res:[],drafts:{},grades:[],steps:{},voc:{},mywords:[],scr:{},errs:[],sp2:{},snd:{},skipDiag:false,stories:[],custom:[],today:null,sess:{},start:day()});
+const blank=()=>({set:{date:'2027-07-17',tgt:{L:8,R:8,W:6.5,S:6.5},ai:{kind:'openai',url:'',key:'',model:''}},log:[],res:[],drafts:{},grades:[],steps:{},voc:{},mywords:[],scr:{},errs:[],sp2:{},snd:{},skipDiag:false,mt:{},del:{},stories:[],custom:[],today:null,sess:{},start:day()});
 let S=blank();
 try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S={...blank(),...o,set:{...blank().set,...o.set}}}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('浏览器没能保存，请到“进度”导出备份')}}
+// 给会互相覆盖的内容记下修改时间，同步时较新的一份生效
+const SNAP={};function stampAll(init){const m=S.mt=S.mt||{},n=Date.now(),f=(k,v)=>{const j=JSON.stringify(v)||'';if(SNAP[k]===j)return;const had=k in SNAP;SNAP[k]=j;if(init){if(had||m[k]||S._old)m[k]=m[k]||1}else m[k]=n};
+  for(const k in S.drafts)f('d:'+k,S.drafts[k]);S.stories.forEach((v,i)=>f('y:'+i,v));for(const k in S.snd)f('n:'+k,S.snd[k]);f('set',[S.set.date,S.set.tgt]);f('ai',S.set.ai);f('today',S.today);f('skip',S.skipDiag)}
+function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('浏览器没能保存，请到“进度”导出备份')}}
+function save(){stampAll();persistLocal();window.syLater&&syLater()}
+S._old=!!localStorage.getItem(KEY);stampAll(true);delete S._old;
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const SK={L:'听力',R:'阅读',W:'写作',S:'口语',V:'单词'};
 // 记录一次练习。act 用来和今天的任务对上
