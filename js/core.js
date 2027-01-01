@@ -32,7 +32,7 @@ function say(text,{rate=1,voice=0}={}){return new Promise(r=>{if(!window.speechS
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('已复制')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();toast('已复制')}}
 // 批改面板：有接口就直接批改，没有就复制到任意 AI 对话，再把结果贴回来
 function gradePanel(el,{prompt,sk,id,title,onDone}){
-  el.innerHTML=`<h2>批改</h2>${aiOn()?'':'<p class="small">有 API 的话，可以在<a href="#me">进度页</a>连接，之后一键批改。</p>'}<div class="row">${aiOn()?'<button id="gAI">直接 AI 批改</button>':''}<button id="gCopy" class="${aiOn()?'alt':''}">复制批改指令</button><a class="btn alt" href="https://claude.ai/new" target="_blank" rel="noopener">打开 Claude</a></div>
+  el.innerHTML=`<h2>批改</h2>${aiOn()?'':'<p class="small">有 API 的话，可以先<a href="#ai">连接 AI</a>，之后一键批改。</p>'}<div class="row">${aiOn()?'<button id="gAI">直接 AI 批改</button>':''}<button id="gCopy" class="${aiOn()?'alt':''}">复制批改指令</button><a class="btn alt" href="https://claude.ai/new" target="_blank" rel="noopener">打开 Claude</a></div>
   <p class="small mute">复制后粘贴到 Claude 或其他 AI 对话里发送，再把回复贴到下面保存。AI 给的分数只是估计，和真人考官可能相差 0.5 到 1 分，重点看它指出的错误。</p>
   <label for="gTxt">批改结果</label><textarea id="gTxt" rows="8"></textarea><div class="row" style="margin-top:8px"><label for="gBand">分数</label><input id="gBand" type="number" min="1" max="9" step="0.5" style="width:90px"><button id="gSave">保存批改</button></div>`;
   const find=()=>{const m=$('#gTxt',el).value.match(/BAND\s*[:：]\s*(\d(?:\.\d)?)/i);if(m)$('#gBand',el).value=Math.round(+m[1]*2)/2};

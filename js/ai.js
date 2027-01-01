@@ -13,7 +13,7 @@ async function aiCall(a,prompt,ms=240000,max=8000){const u=a.url.replace(/\/+$/,
   if(a.kind==='claude')return go({model:a.model,max_tokens:max,messages:m});if(a.kind==='openai')return go({model:a.model,messages:m});
   if(!a.stream)try{return await go({model:a.model,input:prompt})}catch(e){if(e.net||[401,403,404,429].includes(e.status))throw e}
   const t=await go({model:a.model,stream:true,store:false,instructions:'你是雅思老师，按用户要求回答。',input:[{role:'user',content:[{type:'input_text',text:prompt}]}]});a.stream=true;return t}
-const askAI=p=>{const a=S.set.ai;if(!/^https:\/\//.test(a.url))throw Error('接口地址必须以 https:// 开头');if(!AIFMT[a.kind])throw Error('请到“进度”页重新连接一次');return aiCall(a,p)};
+const askAI=p=>{const a=S.set.ai;if(!/^https:\/\//.test(a.url))throw Error('接口地址必须以 https:// 开头');if(!AIFMT[a.kind])throw Error('请到“连接 AI”页重新连接一次');return aiCall(a,p)};
 async function aiConnect(url,key){let u=url.trim().replace(/[?#].*$/,'').replace(/\/+$/,'').replace(/\/(chat\/completions|completions|responses|messages|models)$/,'').replace(/\/+$/,'');if(!/^https?:/.test(u))u='https://'+u;if(!/^https:\/\//.test(u))throw Error('地址必须是 https');if(!key.trim())throw Error('还没有填密钥');
   let err;for(const b of/\/v\d\w*$/.test(u)?[u]:[u+'/v1',u]){try{const j=JSON.parse(await aiReq(b+'/models',{headers:aiHead('x',b,key.trim())},20000));const l=(j.data||j.models||[]).map(m=>m.id||m.name).filter(Boolean);if(l.length)return{base:b,models:l}}catch(e){if(e.status===401)throw Error('密钥不对或已失效（'+e.message+'）');err=err||e}}
   return{base:/\/v\d\w*$/.test(u)?u:u+'/v1',models:[],err}}
