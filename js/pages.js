@@ -52,3 +52,5 @@ const NAV=[['today','今天'],['rules','规则'],['mock','模拟考'],['listen',
 const PARENT={exam:'mock',result:'mock',shadow:'listen',dict:'listen',more:'reading',write:'writing',write60:'writing',screen:'voc',ideas:'writing',speak:'speaking',fluency:'speaking'};
 function route(){stopExam();MIC&&MIC.stop();window.speechSynthesis&&speechSynthesis.cancel();const[p,...a]=(location.hash.slice(1)||'today').split('/').map(decodeURIComponent),f=PAGES[p]||PAGES.today,n=PARENT[p]||p;$('#nav').innerHTML=NAV.map(([k,t])=>`<a href="#${k}" class="${k===n?'on':''}">${t}</a>`).join('');const old=$('#app'),el=old.cloneNode(false);old.replaceWith(el);f(el,a);if(!document.body.classList.contains('exam'))scrollTo(0,0)}
 addEventListener('hashchange',route);addEventListener('beforeunload',()=>X&&persist());route();
+// 点击指向当前页的链接时也要刷新（例如背完单词再点“单词”）
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===(location.hash||'#today')){e.preventDefault();route()}});

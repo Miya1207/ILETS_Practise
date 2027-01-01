@@ -14,6 +14,8 @@
 | `content/writing.js`、`speaking.js` | 写作和口语课程、题库 |
 | `content/vocab.js` | 词表，每行 `单词|释义|搭配` |
 | `content/lexicon.js` | 雅思词库，选自开源词典 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT 许可，见 `lexicon-LICENSE.txt`） |
+| `content/examples.js` | 搭配（原创）与例句（部分原创，部分来自 [Tatoeba](https://tatoeba.org)，CC BY 2.0 FR，保留句子编号） |
+| `vendor/` | 复习算法 [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)（MIT） |
 | `content/guide.js` | 规则说明与官方资源链接 |
 | `js/plan.js` | 自适应计划 |
 | `audio/` | 听力录音（Kokoro 语音合成） |
