@@ -6,7 +6,7 @@ const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 const parseDay=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const addDays=(s,n)=>{const d=parseDay(s);d.setDate(d.getDate()+n);return day(d)};
 const diffDays=(a,b)=>Math.round((parseDay(b)-parseDay(a))/864e5);
-const blank=()=>({set:{date:'2027-07-17',tgt:{L:8,R:8,W:6.5,S:6.5},ai:{kind:'openai',url:'',key:'',model:''}},log:[],res:[],drafts:{},grades:[],steps:{},voc:{},mywords:[],stories:[],custom:[],today:null,sess:{},start:day()});
+const blank=()=>({set:{date:'2027-07-17',tgt:{L:8,R:8,W:6.5,S:6.5},ai:{kind:'openai',url:'',key:'',model:''}},log:[],res:[],drafts:{},grades:[],steps:{},voc:{},mywords:[],scr:{},stories:[],custom:[],today:null,sess:{},start:day()});
 let S=blank();
 try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S={...blank(),...o,set:{...blank().set,...o.set}}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('浏览器没能保存，请到“进度”导出备份')}}

@@ -31,7 +31,7 @@ const usedPart=(id,i)=>S.res.some(r=>r.set===id&&(r.one===i||r.one==null));
 const SETS=k=>(k==='L'?LISTEN:READ).concat(S.custom.filter(c=>c.kind===k));
 // 每科的候选任务，按推荐顺序
 function cands(k,v){const o=[],ph=phase(),small=v.mode==='light'||v.mode==='back'||v.mode==='start';const pi=k=>S.log.filter(l=>l.sk===k).length;
-  if(k==='V'){const q=vocQueue(),m=Math.max(5,Math.min(25,Math.round(q.due.length*.15+q.fresh*.4)));o.push({min:m,act:'voc',go:'voc',name:`背单词：复习 ${q.due.length} 个，新词 ${q.fresh} 个`,why:q.why});return o}
+  if(k==='V'){const q=vocQueue(),m=Math.max(5,Math.min(25,Math.round(q.due.length*.15+q.fresh*.4)));o.push({min:m,act:'voc',go:'voc',name:`背单词：复习 ${q.due.length} 个，新词 ${q.fresh} 个`,why:q.why});const u=unscr().length;if(u)o.push({min:5,act:'scr',go:'screen',name:'词库快筛：三页，90 个词',why:`还有 ${u} 个没筛。划掉认识的，只留不认识的来背。`});return o}
   if(k==='W'){const st=WR.steps.find(s=>!S.steps[s.id]);
     const n=pi('W'),g=S.grades.filter(g=>g.sk==='W'),re=g.find(x=>!S.log.some(l=>l.act==='rew:'+x.id)&&diffDays(x.d,day())>=2);
     if(re&&!small)o.push({min:35,act:'rew:'+re.id,go:'write/'+re.id+'/rewrite',name:'重写上次批改过的作文',why:'隔两天不看原文重写，旧错误当场改掉，这是提分最快的一步。'});
@@ -62,6 +62,7 @@ function makeToday(avail){const v=volume(),w=weights(),tasks=[],plan={};let left
   const cap=v.mode==='light'||v.mode==='back'||v.mode==='start'?30:90;
   const put=(k,c)=>{tasks.push({...c,sk:k});plan[k]=(plan[k]||0)+c.min;left-=c.min;pool[k]=pool[k].filter(x=>x!==c&&x.act!==c.act&&!x.act.startsWith(c.act+':')&&!c.act.startsWith(x.act+':'))};
   if(avail>=15&&pool.V[0])put('V',{...pool.V[0],min:Math.min(pool.V[0].min,Math.max(5,Math.round(avail*.3)))});
+  const sc=pool.V.find(c=>c.act==='scr');if(sc&&avail>=30)put('V',sc);
   const soft=v.mode==='light'||v.mode==='back';
   for(let i=0;i<8&&left>=8;i++){const need=(soft&&tasks.length<3?['W','S']:['W','S','L','R']).map(k=>[k,w[k]*tot-done[k]-(plan[k]||0)*1.15]).sort((a,b)=>b[1]-a[1]);let ok=false;
     for(const[k]of need){const c=pool[k].find(c=>c.min<=left+5&&c.min<=Math.max(cap,k==='W'&&v.mode!=='light'?45:0));if(c&&!(plan[k]&&tasks.length<3&&need.some(n=>n[0]!==k&&!plan[n[0]]&&pool[n[0]].some(c=>c.min<=left)))){put(k,c);ok=true;break}}if(!ok)break}
@@ -70,7 +71,7 @@ function makeToday(avail){const v=volume(),w=weights(),tasks=[],plan={};let left
 // 剩余必做量与节奏
 function pace(){const left=Math.max(1,diffDays(day(),S.set.date)),wsteps=WR.steps.filter(s=>!S.steps[s.id]).reduce((a,s)=>a+s.min,0),ssteps=SP.steps.filter(s=>!S.steps[s.id]).reduce((a,s)=>a+s.min,0);
   const wn=S.grades.filter(g=>g.sk==='W').length,sn=S.log.filter(l=>l.sk==='S').length;
-  const q=vocQueue();const it=[['写作阶梯剩余',wsteps],['写作成篇（目标 20 篇，含批改重写）',Math.max(0,20-wn)*60],['口语阶梯剩余',ssteps],['口语输出（目标 60 次）',Math.max(0,60-sn)*15],['单词',Math.round(q.left*1.6+q.due.length*.15)],['听读仿真与官方样题',[...LISTEN,...READ].reduce((a,s)=>a+s.parts.filter((_,i)=>!usedPart(s.id,i)).length*(s.id[0]==='L'?15:28),0)+300]];
+  const q=vocQueue();const it=[['写作阶梯剩余',wsteps],['写作成篇（目标 20 篇，含批改重写）',Math.max(0,20-wn)*60],['口语阶梯剩余',ssteps],['口语输出（目标 60 次）',Math.max(0,60-sn)*15],['词库快筛',Math.round(unscr().length*.05)],['单词',Math.round(q.left*1.6+q.due.length*.15)],['听读仿真与官方样题',[...LISTEN,...READ].reduce((a,s)=>a+s.parts.filter((_,i)=>!usedPart(s.id,i)).length*(s.id[0]==='L'?15:28),0)+300]];
   const need=it.reduce((a,x)=>a+x[1],0),days=S.log.length?Math.max(7,Math.min(28,diffDays(S.start,day())+1)):0,avg=days?minsSince(days)/days*7:0;return{left,it,need,perWeek:need/(left/7),avg}}
 PAGES.today=el=>{const v=volume();if(!S.today||S.today.d!==day())makeToday(v.typical);const T=S.today,left=diffDays(day(),S.set.date),p=phase(),pc=pace(),w=weights(),t14=minsSince(14);
   const dn=T.tasks.filter(t=>t.done).length;

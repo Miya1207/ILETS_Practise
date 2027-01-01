@@ -13,6 +13,7 @@
 | `content/r1–r3.js` | 三套原创阅读 |
 | `content/writing.js`、`speaking.js` | 写作和口语课程、题库 |
 | `content/vocab.js` | 词表，每行 `单词|释义|搭配` |
+| `content/lexicon.js` | 雅思词库，选自开源词典 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT 许可，见 `lexicon-LICENSE.txt`） |
 | `content/guide.js` | 规则说明与官方资源链接 |
 | `js/plan.js` | 自适应计划 |
 | `audio/` | 听力录音（Kokoro 语音合成） |
