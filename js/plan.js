@@ -34,25 +34,25 @@ function cands(k,v){const o=[],ph=phase(),small=v.mode==='light'||v.mode==='back
   if(k==='V'){const q=vocQueue(),m=Math.max(5,Math.min(25,Math.round(q.due.length*.15+q.fresh*.4)));o.push({min:m,act:'voc',go:'voc',name:`背单词：复习 ${q.due.length} 个，新词 ${q.fresh} 个`,why:q.why});const u=unscr().length;if(u)o.push({min:5,act:'scr',go:'screen',name:'词库快筛：三页，90 个词',why:`还有 ${u} 个没筛。划掉认识的，只留不认识的来背。`});return o}
   if(k==='W'){const st=WR.steps.find(s=>!S.steps[s.id]);
     const n=pi('W'),g=S.grades.filter(g=>g.sk==='W'),re=g.find(x=>!S.log.some(l=>l.act==='rew:'+x.id)&&diffDays(x.d,day())>=2);
-    if(re&&!small)o.push({min:35,act:'rew:'+re.id,go:'write/'+re.id+'/rewrite',name:'重写上次批改过的作文',why:'隔两天不看原文重写，旧错误当场改掉，这是提分最快的一步。'});
+    if(re&&!small)o.push({min:35,act:'rew:'+re.id,go:'write/'+re.id+'/rewrite',name:'重写上次批改过的作文',why:'隔两天不看原文重写，把上次的错误真正改一遍。'});
     if(st)o.push({min:st.min,act:st.id,go:'writing/'+st.id,name:'写作'+st.name.replace(/^第/,'第').replace('　','：'),why:'达标线：'+st.goal});
     const t2=nextT2(),t1=nextT1();
     if(S.steps.w3||S.steps.w5){const a={min:45,act:'T2',loose:1,go:'write/'+t2,name:'限时写一篇 Task 2',why:'40 分钟写作，5 分钟自查，然后批改。'},b={min:25,act:'T1',loose:1,go:'write/'+t1,name:'限时写一篇 Task 1',why:'先写总览句，再写细节。'};n%3===2?o.push(b,a):o.push(a,b)}
     if(S.steps.w3)o.push({min:20,act:'para',go:'write/'+t2+'/para',name:'只写一个主体段',why:'时间少的时候，一段写透比半篇作文有用。'});
     o.push({min:10,act:'ideas',go:'ideas/'+t2,name:'五问找思路：一道题写 4 个论点',why:'专治没思路，写作和口语 Part 3 共用。'});return o}
-  if(k==='S'){const st=SP.steps.find(s=>!S.steps[s.id]),n=pi('S');
+  if(k==='S'){const cd=cardDue()[0];if(cd)o.push({min:12,act:'flu',go:'fluency/'+cd[0],name:'再说一次老题卡：'+SP.p2[cd[0]][1].replace('Describe ','').slice(0,38),why:`第 ${cd[1]+1} 次说同一张卡。隔几天重复，流利度更容易保留，也更容易用到新题上。`});const st=SP.steps.find(s=>!S.steps[s.id]),n=pi('S');
     if(st)o.push({min:st.min,act:st.id,go:'speaking/'+st.id,name:'口语'+st.name.replace('　','：'),why:'达标线：'+st.goal});
-    const c=[{min:10,act:'p1',go:'speak/p1',name:'Part 1：随机三个话题',why:'每题三句，练到不用想就能开口。'},{min:15,act:'p2',go:'speak/p2',name:'Part 2：抽一张题卡',why:'从八个故事里选一个套上去。'},{min:15,act:'p3',go:'speak/p3',name:'Part 3：一组讨论题',why:'每题至少四句，带一个对比。'},{min:20,act:'mockS',go:'speak/mock',name:'口语完整模拟',why:'从头到尾不停，结束后批改。'}];
+    const c=[{min:10,act:'p1',go:'speak/p1',name:'Part 1：随机三个话题',why:'每题三句，练到不用想就能开口。'},{min:15,act:'p2',go:'speak/p2',name:'Part 2：抽一张题卡',why:'从八个故事里选一个套上去，说完趁热同题再说一遍。'},{min:15,act:'p3',go:'speak/p3',name:'Part 3：一组讨论题',why:'每题至少四句，带一个对比。'},{min:20,act:'mockS',go:'speak/mock',name:'口语完整模拟',why:'从头到尾不停，结束后批改。'}];
     const r=n%4;if(ph>=3||S.steps.s6)o.push(c[r===3?3:r],...c.filter((_,i)=>i!==r));else o.push(c[n%2],c[1-n%2]);return o}
   if(k==='L'){const n=pi('L');for(const s of SETS('L'))for(let i=0;i<s.parts.length;i++)if(!usedPart(s.id,i)&&!(s.id==='L3'&&ph<3&&!S.custom.length)){o.push({min:12,act:`L:${s.id}:${i}`,go:`exam/${s.id}/${i}`,name:`${s.name}：Part ${i+1}`,why:wk('L')});if(o.length>1)break}
     if((v.mode==='high'||ph>=3)){const f=LISTEN.find(s=>!S.res.some(r=>r.set===s.id));if(f)o.unshift({min:35,act:'L:'+f.id,go:'exam/'+f.id,name:f.name+'：整套',why:'不暂停做完四个部分，练持续专注。'})}
     const done=S.res.filter(r=>r.sk==='L').slice(-1)[0];const sh={min:15,act:'shadow',go:'shadow/'+(done&&!setById(done.set)?.kind?setById(done.set).parts[done.one??0].f:'l1p1'),name:'精听跟读一段',why:'听力和发音一起练：点一句，跟一句。'},di={min:10,act:'dict',go:'dict',name:'听写 10 句',why:'练拼写、数字和连读。'};
-    n%3===1?o.unshift(sh):n%3===2?o.unshift(di):0;o.push(sh,di);return o}
+    const ct=causeTop('L')[0]?.[0];if(ct==='拼写或单复数')o.unshift({...di,why:'你最近听力最常见的错因是拼写，先补这个。'});else if(ct==='没听清')o.unshift({...sh,why:'你最近听力最常见的错因是没听清，精听最对症。'});else n%3===1?o.unshift(sh):n%3===2?o.unshift(di):0;o.push(sh,di);return o}
   if(k==='R'){for(const s of SETS('R'))for(let i=0;i<s.parts.length;i++)if(!usedPart(s.id,i)&&!(s.id==='R3'&&ph<3&&!S.custom.length))o.push({min:25,act:`R:${s.id}:${i}`,go:`exam/${s.id}/${i}`,name:`${s.name}：第 ${i+1} 篇`,why:wk('R')});
     if(v.mode==='high'||ph>=3){const f=READ.find(s=>!S.res.some(r=>r.set===s.id));if(f)o.unshift({min:70,act:'R:'+f.id,go:'exam/'+f.id,name:f.name+'：整套',why:'60 分钟三篇，练时间分配。'})}
     o.push({min:25,act:'offR',go:'official',name:'官方免费阅读样题一组',why:'做完回来登记分数，计划会跟着调整。'},{min:25,act:'moreR',go:'more',name:'生成一篇新的仿真阅读',why:'自带的题做完了，用 AI 出新题。'});return o}
 }
-function wk(k){const t=weakTypes(k)[0];return t&&t[1]<.75?`你在“${t[0]}”题上正确率 ${Math.round(t[1]*100)}%，做的时候重点留意。`:'做完看解析，把错因分成没定位到、词不认识、理解反了三类。'}
+function wk(k){const t=weakTypes(k)[0],c=causeTop(k)[0];if(c&&c[1]>=3)return`你最常见的错因是“${c[0]}”：${FIX[c[0]]}。`;return t&&t[1]<.75?`你在“${t[0]}”题上正确率 ${Math.round(t[1]*100)}%，做的时候重点留意。`:'做完看解析，把错因分成没定位到、词不认识、理解反了三类。'}
 function nextT2(){for(let i=0;i<WR.t2.length;i++){const j=(i*7)%WR.t2.length;if(!S.log.some(l=>l.wid==='t'+j)&&!S.grades.some(g=>g.id==='t'+j))return't'+j}return't'+Math.floor(Math.random()*WR.t2.length)}
 function nextT1(){const t=WR.t1.find(t=>!S.grades.some(g=>g.id===t.id));return(t||WR.t1[0]).id}
 function makeToday(avail){const v=volume(),w=weights(),tasks=[],plan={};let left=avail;
@@ -63,6 +63,9 @@ function makeToday(avail){const v=volume(),w=weights(),tasks=[],plan={};let left
   const put=(k,c)=>{tasks.push({...c,sk:k});plan[k]=(plan[k]||0)+c.min;left-=c.min;pool[k]=pool[k].filter(x=>x!==c&&x.act!==c.act&&!x.act.startsWith(c.act+':')&&!c.act.startsWith(x.act+':'))};
   if(avail>=15&&pool.V[0])put('V',{...pool.V[0],min:Math.min(pool.V[0].min,Math.max(5,Math.round(avail*.3)))});
   const sc=pool.V.find(c=>c.act==='scr');if(sc&&avail>=30)put('V',sc);
+  const eq=errQueue(),en=eq.due.length+eq.nw.length;if(en&&avail>=30)put('W',{min:Math.max(4,Math.min(8,Math.round(en*.5))),act:'errs',go:'errs',name:`错题卡：${eq.due.length} 张复习，${eq.nw.length} 张新卡`,why:'重点盯 '+eq.f.join('、')+'。'});
+  if(avail>=45&&sndMin()<400)put('S',{min:5,act:'sound',go:'sound',name:'辨音训练 24 题',why:'先让耳朵分清，发音和听力一起受益。'});
+  for(const d of diagLeft()){if(d[1]>left+5)continue;put(d[0],{min:d[1],act:d[2],go:d[3],name:'摸底：'+d[4],why:d[5]})}
   const soft=v.mode==='light'||v.mode==='back';
   for(let i=0;i<8&&left>=8;i++){const need=(soft&&tasks.length<3?['W','S']:['W','S','L','R']).map(k=>[k,w[k]*tot-done[k]-(plan[k]||0)*1.15]).sort((a,b)=>b[1]-a[1]);let ok=false;
     for(const[k]of need){const c=pool[k].find(c=>c.min<=left+5&&c.min<=Math.max(cap,k==='W'&&v.mode!=='light'?45:0));if(c&&!(plan[k]&&tasks.length<3&&need.some(n=>n[0]!==k&&!plan[n[0]]&&pool[n[0]].some(c=>c.min<=left)))){put(k,c);ok=true;break}}if(!ok)break}
@@ -76,7 +79,7 @@ function pace(){const left=Math.max(1,diffDays(day(),S.set.date)),wsteps=WR.step
 PAGES.today=el=>{const v=volume();if(!S.today||S.today.d!==day())makeToday(v.typical);const T=S.today,left=diffDays(day(),S.set.date),p=phase(),pc=pace(),w=weights(),t14=minsSince(14);
   const dn=T.tasks.filter(t=>t.done).length;
   el.innerHTML=`<section class="hero"><div><div>离考试还有</div><div class="days">${left>=0?left:0}<span style="font-size:.28em;letter-spacing:0"> 天</span></div></div><div class="r"><p style="margin:0">当前阶段：<b>${PH[p].n}</b><br>${PH[p].t}</p><p style="margin:10px 0 0">考试日期暂定 ${S.set.date}，<a href="#me">修改</a></p></div></section>
-  <h1 style="margin-top:34px">${dn&&dn===T.tasks.length?'今天的都做完了':'今天练这些'}</h1><p>${v.why}</p>
+  ${diagLeft().length?`<p style="margin:22px 0 0">摸底还剩 ${diagLeft().length} 段，做完后计划才按你的真实水平分配。<a href="#diag">查看</a></p>`:''}<h1 style="margin-top:34px">${dn&&dn===T.tasks.length?'今天的都做完了':'今天练这些'}</h1><p>${v.why}</p>
   <div class="row"><span>今天能练</span><div class="seg" id="av">${[15,30,45,60,90,120,180].map(m=>`<button data-m="${m}" class="${T.avail===m?'on':''}">${m} 分钟</button>`).join('')}</div></div>
   <div style="margin-top:14px">${T.tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><b class="m">${t.min}<small>分钟</small></b><div><h3>${esc(t.name)}</h3><p>${SK[t.sk]}。${esc(t.why||'')}</p></div><div class="row">${t.done?'<span class="okc">已完成</span>':`<a class="btn" href="#${t.go}">开始</a><button class="alt" data-done="${i}">记为完成</button>`}</div></div>`).join('')}</div>
   <details style="margin-top:18px"><summary>登记在别处做的练习（官方样题、看视频、和人聊天）</summary><form id="ql" class="row"><select id="qs" aria-label="科目">${SKS.map(k=>`<option value="${k}">${SK[k]}</option>`).join('')}</select><input id="qm" type="number" min="1" max="600" placeholder="分钟" style="width:110px" required aria-label="分钟"><input id="qn" placeholder="做了什么" aria-label="内容"><input id="qb" type="number" step="0.5" min="1" max="9" placeholder="分数，可不填" style="width:150px" aria-label="分数"><button>登记</button></form></details>

@@ -17,6 +17,8 @@
 | `content/examples.js` | 搭配（原创）与例句（部分原创，部分来自 [Tatoeba](https://tatoeba.org)，CC BY 2.0 FR，保留句子编号） |
 | `vendor/` | 复习算法 [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)（MIT） |
 | `content/guide.js` | 规则说明与官方资源链接 |
+| `content/method.js`、`js/lab.js` | 方法与研究依据、错题卡、辨音、朗读检测、摸底 |
+| `js/ai.js` | 可选的 AI 连接（自动识别模型和接口格式） |
 | `js/plan.js` | 自适应计划 |
 | `audio/` | 听力录音（Kokoro 语音合成） |
 
