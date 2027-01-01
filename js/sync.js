@@ -30,7 +30,7 @@ function mergeState(R){const b=canon(payload()),m=S.mt=S.mt||{};
   for(const k in R.drafts||{})if(S.drafts[k]===undefined||mtOf(R,'d:'+k)>mtOf(S,'d:'+k)){S.drafts[k]=R.drafts[k];m['d:'+k]=mtOf(R,'d:'+k)}
   (R.stories||[]).forEach((x,i)=>{if(x&&(!S.stories[i]||mtOf(R,'y:'+i)>mtOf(S,'y:'+i))){S.stories[i]=x;m['y:'+i]=mtOf(R,'y:'+i)}});for(let i=0;i<S.stories.length;i++)S.stories[i]=S.stories[i]||'';
   take('set',()=>{S.set.date=R.set.date;S.set.tgt=R.set.tgt});take('skip',()=>S.skipDiag=R.skipDiag);if(R.set?.ai)take('ai',()=>S.set.ai=R.set.ai);
-  const T=S.today,Q=R.today;if(Q&&(!T||Q.d>T.d||(Q.d===T.d&&canon(Q)!==canon(T)&&((T.auto&&!Q.auto)||(!!T.auto===!!Q.auto&&mtOf(R,'today')>mtOf(S,'today')))))){S.today=Q;m.today=mtOf(R,'today')}
+  const T=S.today,Q=R.today;if(Q&&(!T||Q.d>T.d||(Q.d===T.d&&canon(Q)!==canon(T)&&((T.auto&&!Q.auto)||(!!T.auto===!!Q.auto&&mtOf(R,'today')>mtOf(S,'today'))))))S.today=Q;if(Q)m.today=Math.max(mtOf(S,'today'),mtOf(R,'today')); // 内容相同也取较新的时间，避免两台设备来回上传
   if(S.today)for(const t of S.today.tasks)if(!t.done&&S.log.some(l=>l.d===S.today.d&&l.act===t.act))t.done=true;
   if(R.start<S.start)S.start=R.start;ALLW=null;stampAll(true);return canon(payload())!==b}
 const syIdle=()=>{const h=(location.hash.slice(1)||'today').split('/'),a=document.activeElement;return!document.body.classList.contains('exam')&&h.length===1&&['today','me','voc','errs','writing','speaking','listen','reading','mock','prac','menu'].includes(h[0])&&!/INPUT|TEXTAREA|SELECT/.test(a?.tagName||'')&&!$('#sh,#sp,#fx,[data-w]')};
