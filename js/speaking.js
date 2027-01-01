@@ -26,7 +26,7 @@ const bindStory=el=>STN.forEach((_,i)=>{const t=$('#sy'+i,el);if(t)t.oninput=()=
 const fitStory=c=>({人物:[0],经历:[1,2,5,6],地点:[4,2],物品:[3],媒体:[7,0],计划:[1,6]}[c]||[]).map(i=>i+1);
 PAGES.speaking=(el,a)=>{const cur=SP.steps.find(s=>s.id===a[0]);if(cur)return stepPage(el,cur,SP.steps,'speaking','S');
   el.innerHTML=`<h1>口语：先开口，再说好</h1><p>八级课程先解决卡顿和没话说，再练展开和发音。录音只留在这个页面，刷新就清除，想保留请点播放器的下载。</p>${stepBar(SP.steps,'speaking')}
-  <div class="row"><a class="btn" href="#speak/p1">Part 1 随机</a><a class="btn" href="#speak/p2">Part 2 题卡</a><a class="btn" href="#speak/p3">Part 3 讨论</a><a class="btn alt" href="#speak/mock">完整模拟</a><a class="btn alt" href="#fluency">同题三遍</a><a class="btn alt" href="#sound">辨音训练</a><a class="btn alt" href="#aloud">朗读检测</a></div>
+  <div class="row"><a class="btn" href="#talk">和 AI 对话</a><a class="btn" href="#speak/p1">Part 1 随机</a><a class="btn" href="#speak/p2">Part 2 题卡</a><a class="btn" href="#speak/p3">Part 3 讨论</a><a class="btn alt" href="#speak/mock">完整模拟</a><a class="btn alt" href="#fluency">同题三遍</a><a class="btn alt" href="#sound">辨音训练</a><a class="btn alt" href="#aloud">朗读检测</a></div>
   <div class="note"><p>手机适合练 Part 1、辨音和听自己的录音；要自动转文字，建议用电脑上的 <b>Edge</b> 浏览器：自带自然的英式朗读，也能把你说的话转成文字。Chrome 的语音转文字在部分网络下用不了，但录音、计时和停顿统计不受影响。</p></div>
   <details><summary>我的八个故事</summary>${storyHTML()}</details>
   <h2>Part 2 题卡，${SP.p2.length} 张</h2><p class="small mute">这些是按常见方向写的原创题卡。当季回忆题请在六月初查，然后用同样的方法套故事。</p>${[...new Set(SP.p2.map(c=>c[0]))].map(k=>`<details><summary>${k}类<span class="mute">　优先用第 ${fitStory(k).join('、')} 个故事</span></summary><ul class="list">${SP.p2.map((c,i)=>c[0]===k?`<li><span>${esc(c[1])}</span><a class="btn alt" href="#speak/p2/${i}">练</a></li>`:'').join('')}</ul></details>`).join('')}

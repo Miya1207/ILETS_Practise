@@ -76,3 +76,8 @@ body:not(.vq) .xmain:not(.one) .qs,body.vq .xmain:not(.one) .pass{visibility:hid
 #pop button{min-height:42px}.card{padding:18px}}
 @media(min-width:761px) and (max-width:1100px){#nav a{padding-inline:9px}.xbar>b{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:760px) and (orientation:landscape){.hero .days{font-size:52px}}
+.chat{display:flex;flex-direction:column;gap:12px;margin:18px 0;padding-bottom:8px}.chat>div{max-width:min(78%,40em);padding:12px 16px;border-radius:10px;font-size:17px;line-height:1.6}.chat .ai{align-self:flex-start;background:var(--panel)}.chat .me{align-self:flex-end;background:var(--soft);color:var(--softink)}.chat .ai button{min-height:32px;padding:2px 12px;margin-left:10px}.chat .fix{align-self:flex-end;margin:-4px 0 0;font-size:15px;color:var(--ok);max-width:78%}
+.talkbar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:14px 0}
+@media(max-width:760px){.talkbar{bottom:calc(62px + env(safe-area-inset-bottom))}.chat>div,.chat .fix{max-width:90%}}
+.chat>div{scroll-margin-bottom:190px}.talkbar button{white-space:nowrap;flex-shrink:0}
+@media(max-width:760px){.chat>div{scroll-margin-bottom:260px}}

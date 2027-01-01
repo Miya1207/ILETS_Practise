@@ -42,6 +42,7 @@ function cands(k,v){const o=[],ph=phase(),small=v.mode==='light'||v.mode==='back
     o.push({min:10,act:'ideas',go:'ideas/'+t2,name:'五问找思路：一道题写 4 个论点',why:'专治没思路，写作和口语 Part 3 共用。'});return o}
   if(k==='S'){const cd=cardDue()[0];if(cd)o.push({min:12,act:'flu',go:'fluency/'+cd[0],name:'再说一次老题卡：'+SP.p2[cd[0]][1].replace('Describe ','').slice(0,38),why:`第 ${cd[1]+1} 次说同一张卡。隔几天重复，流利度更容易保留，也更容易用到新题上。`});const st=SP.steps.find(s=>!S.steps[s.id]),n=pi('S');
     if(st)o.push({min:st.min,act:st.id,go:'speaking/'+st.id,name:'口语'+st.name.replace('　','：'),why:'达标线：'+st.goal});
+    if(aiOn()&&n%3===1)o.push({min:10,act:'talk',go:'talk',name:'和 AI 对话 10 分钟',why:'练听懂追问、马上接话，这是录音练习练不到的。'});
     const c=[{min:10,act:'p1',go:'speak/p1',name:'Part 1：随机三个话题',why:'每题三句，练到不用想就能开口。'},{min:15,act:'p2',go:'speak/p2',name:'Part 2：抽一张题卡',why:'从八个故事里选一个套上去，说完趁热同题再说一遍。'},{min:15,act:'p3',go:'speak/p3',name:'Part 3：一组讨论题',why:'每题至少四句，带一个对比。'},{min:20,act:'mockS',go:'speak/mock',name:'口语完整模拟',why:'从头到尾不停，结束后批改。'}];
     const r=n%4;if(ph>=3||S.steps.s6)o.push(c[r===3?3:r],...c.filter((_,i)=>i!==r));else o.push(c[n%2],c[1-n%2]);return o}
   if(k==='L'){const n=pi('L');for(const s of SETS('L'))for(let i=0;i<s.parts.length;i++)if(!usedPart(s.id,i)&&!(s.id==='L3'&&ph<3&&!S.custom.length)){o.push({min:12,act:`L:${s.id}:${i}`,go:`exam/${s.id}/${i}`,name:`${s.name}：Part ${i+1}`,why:wk('L')});if(o.length>1)break}
